@@ -1,0 +1,1265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shrink — resize & compress images in your browser</title>
+<meta name="description" content="Resize, compress and convert JPG, PNG and WebP images right in your browser. Batch friendly, no uploads, nothing leaves your device.">
+<meta name="theme-color" content="#080a10">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Shrink — resize &amp; compress images in your browser">
+<meta property="og:description" content="Resize, compress and convert JPG, PNG and WebP locally. Batch friendly, no uploads — your files never leave your device.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Shrink — browser image resizer">
+<meta name="twitter:description" content="Resize and compress images locally. No uploads, no sign-up.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M10 13H8v-3M22 13h2v-3M10 19H8v3M22 19h2v3' stroke='%23081018' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='m13 13 6 6m0-6-6 6' stroke='%23081018' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#080a10;
+    --card:#11151f;
+    --card-2:#161b27;
+    --line:rgba(255,255,255,.09);
+    --line-2:rgba(255,255,255,.16);
+    --text:#e9eef7;
+    --muted:#9aa6ba;
+    --dim:#6d7a90;
+    --a1:#8b5cf6;
+    --a2:#22d3ee;
+    --good:#34d399;
+    --bad:#fb7185;
+    --r:16px;
+    color-scheme:dark;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:-20% -10% auto -10%;
+    height:70vh;
+    background:
+      radial-gradient(45% 55% at 22% 20%,rgba(139,92,246,.20),transparent 70%),
+      radial-gradient(40% 50% at 78% 8%,rgba(34,211,238,.14),transparent 70%);
+    pointer-events:none;
+    z-index:0;
+  }
+  body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px);
+    background-size:26px 26px;
+    mask-image:radial-gradient(70% 60% at 50% 0,#000 10%,transparent 80%);
+    pointer-events:none;
+    z-index:0;
+  }
+  .wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 20px 70px}
+
+  /* ---------- hero ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px 0 0}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;font-size:15px}
+  .brand .mark{
+    width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--a1),var(--a2));
+    box-shadow:0 6px 20px -8px rgba(139,92,246,.9);
+  }
+  .brand .mark svg{width:18px;height:18px;stroke:#081018;fill:none;stroke-width:1.9;stroke-linecap:round}
+  .brand small{color:var(--dim);font-weight:500;font-size:12px;letter-spacing:0}
+  .privacy{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:12px;color:var(--muted);
+    border:1px solid var(--line);background:rgba(255,255,255,.03);
+    padding:6px 11px;border-radius:999px;white-space:nowrap;
+  }
+  .privacy i{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px rgba(52,211,153,.15)}
+
+  .hero{text-align:center;padding:46px 0 30px}
+  .hero h1{
+    margin:0 0 12px;font-size:clamp(30px,5.4vw,50px);line-height:1.08;
+    letter-spacing:-.035em;font-weight:800;
+  }
+  .hero h1 .grad{
+    background:linear-gradient(100deg,#c4b5fd 0%,#8b5cf6 35%,#22d3ee 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p{margin:0 auto;max-width:540px;color:var(--muted);font-size:clamp(14px,2.6vw,16.5px)}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;list-style:none;margin:20px 0 0;padding:0}
+  .pills li{
+    font-size:12px;color:var(--muted);border:1px solid var(--line);
+    background:rgba(255,255,255,.025);padding:5px 11px;border-radius:999px;
+  }
+  .pills li b{color:var(--text);font-weight:600}
+
+  /* ---------- drop zone ---------- */
+  .drop{
+    position:relative;display:block;width:100%;cursor:pointer;
+    border:1.5px dashed var(--line-2);border-radius:var(--r);
+    background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
+    padding:30px 22px;text-align:center;
+    transition:border-color .18s,background .18s,transform .18s;
+    outline:none;font:inherit;color:inherit;
+  }
+  .drop:hover,.drop:focus-visible{border-color:rgba(139,92,246,.7);background:linear-gradient(180deg,rgba(139,92,246,.10),rgba(34,211,238,.04))}
+  .drop.over{border-color:var(--a2);background:rgba(34,211,238,.10);transform:scale(1.005)}
+  .drop .icon{
+    width:46px;height:46px;margin:0 auto 12px;border-radius:14px;display:grid;place-items:center;
+    background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.3);color:#c4b5fd;
+  }
+  .drop .icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .drop-title{margin:0;font-weight:650;font-size:15.5px}
+  .drop-title u{color:#c4b5fd;text-decoration:none;border-bottom:1px solid rgba(196,181,253,.5)}
+  .drop-hint{margin:6px 0 0;font-size:12.5px;color:var(--dim)}
+  body.has-items .hero{padding:26px 0 20px}
+  body.has-items .hero h1{font-size:clamp(24px,3.6vw,34px)}
+  body.has-items .hero p,body.has-items .pills{display:none}
+  body.has-items .drop{padding:16px 18px;display:flex;align-items:center;gap:12px;text-align:left}
+  body.has-items .drop .icon{width:34px;height:34px;margin:0;border-radius:10px;flex:none}
+  body.has-items .drop .icon svg{width:18px;height:18px}
+  body.has-items .drop-hint{margin:2px 0 0;font-size:11.5px}
+
+  /* ---------- workspace ---------- */
+  .workspace{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;margin-top:22px;align-items:start}
+  @media (max-width:880px){
+    .workspace{grid-template-columns:1fr}
+  }
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+
+  /* ---------- settings ---------- */
+  .panel{padding:18px;position:sticky;top:18px}
+  @media (max-width:880px){.panel{position:static}}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .panel-head h2{margin:0;font-size:14px;letter-spacing:.01em;font-weight:650}
+  .panel-head .tiny{
+    font:inherit;font-size:12px;color:var(--muted);background:none;border:0;cursor:pointer;
+    padding:4px 6px;border-radius:8px;
+  }
+  .panel-head .tiny:hover{color:var(--text);background:rgba(255,255,255,.06)}
+
+  .field{margin-bottom:18px}
+  .field:last-of-type{margin-bottom:0}
+  .label{display:block;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);font-weight:600;margin-bottom:8px}
+  .row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .value{font-size:12.5px;color:#c4b5fd;font-variant-numeric:tabular-nums;font-weight:600}
+
+  .segmented{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#0a0e16;border:1px solid var(--line);border-radius:12px;padding:3px}
+  .segmented button{
+    appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;
+    padding:8px 4px;border-radius:9px;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s;
+    white-space:nowrap;
+  }
+  .segmented button:hover{color:var(--text)}
+  .segmented button.active{
+    color:#fff;background:linear-gradient(180deg,rgba(139,92,246,.30),rgba(34,211,238,.14));
+    box-shadow:inset 0 0 0 1px rgba(139,92,246,.45);
+  }
+  .segmented button:focus-visible{outline:2px solid var(--a2);outline-offset:1px}
+
+  .dimrow{display:flex;align-items:flex-end;gap:8px}
+  .dimrow label{flex:1;min-width:0;font-size:11.5px;color:var(--muted);display:block}
+  .dimrow input,select{
+    width:100%;margin-top:5px;background:#0a0e16;border:1px solid var(--line);border-radius:10px;
+    color:var(--text);font:inherit;font-size:13.5px;padding:9px 10px;outline:none;
+    transition:border-color .15s,box-shadow .15s;
+    -moz-appearance:textfield;
+  }
+  .dimrow input::-webkit-outer-spin-button,.dimrow input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .dimrow input:focus,select:focus{border-color:rgba(139,92,246,.65);box-shadow:0 0 0 3px rgba(139,92,246,.16)}
+  .dimrow input:disabled{opacity:.5;color:var(--dim)}
+  select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239aa6ba' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px;margin-top:0}
+
+  .lock{
+    flex:none;width:36px;height:36px;margin-bottom:1px;border-radius:10px;cursor:pointer;
+    background:#0a0e16;border:1px solid var(--line);color:var(--muted);
+    display:grid;place-items:center;transition:.15s;
+  }
+  .lock svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .lock[aria-pressed="true"]{color:#c4b5fd;border-color:rgba(139,92,246,.45);background:rgba(139,92,246,.12)}
+  .lock:disabled{cursor:default;opacity:.55}
+  .lock .when-open{display:none}
+  .lock[aria-pressed="false"] .when-shut{display:none}
+  .lock[aria-pressed="false"] .when-open{display:block}
+  .lock:focus-visible{outline:2px solid var(--a2);outline-offset:2px}
+
+  .check{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--muted);cursor:pointer}
+  .check input{accent-color:var(--a1);width:15px;height:15px}
+
+  input[type="range"]{
+    width:100%;accent-color:var(--a1);height:22px;background:transparent;cursor:pointer;
+  }
+  input[type="color"]{
+    width:44px;height:34px;padding:0;border-radius:9px;border:1px solid var(--line);
+    background:#0a0e16;cursor:pointer;flex:none;
+  }
+  input[type="color"]::-webkit-color-swatch-wrapper{padding:3px}
+  input[type="color"]::-webkit-color-swatch{border:none;border-radius:6px}
+
+  .hint{margin:7px 0 0;font-size:11.5px;color:var(--dim);line-height:1.45}
+  .note{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim)}
+  .bgrow{display:flex;align-items:center;gap:10px}
+  .bgrow .hint{margin:0}
+
+  /* ---------- results ---------- */
+  .results{min-width:0}
+  .summary{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:13px 16px;margin-bottom:12px;
+  }
+  .stats{display:flex;gap:18px;flex-wrap:wrap;flex:1;min-width:0}
+  .stat{display:flex;flex-direction:column;line-height:1.25}
+  .stat .k{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600}
+  .stat .v{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+  .stat.saved .v{color:var(--good)}
+  .summary .btns{display:flex;gap:8px;margin-left:auto}
+  .btn{
+    font:inherit;font-size:13px;font-weight:600;border-radius:10px;padding:9px 15px;cursor:pointer;
+    border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);
+    transition:.15s;white-space:nowrap;
+  }
+  .btn:hover{background:rgba(255,255,255,.08);border-color:var(--line-2)}
+  .btn.primary{
+    border:0;color:#0a0713;
+    background:linear-gradient(135deg,#a78bfa,#22d3ee);
+    box-shadow:0 8px 22px -12px rgba(139,92,246,.9);
+  }
+  .btn.primary:hover{filter:brightness(1.07)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+  .btn:focus-visible{outline:2px solid var(--a2);outline-offset:2px}
+
+  .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .item{
+    display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:14px;align-items:center;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px;
+    animation:pop .22s ease-out;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .item.error{border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.05)}
+  .thumb{
+    position:relative;width:74px;height:74px;border-radius:10px;overflow:hidden;flex:none;
+    background:
+      linear-gradient(45deg,#1b2232 25%,transparent 25%) 0 0/12px 12px,
+      linear-gradient(-45deg,#1b2232 25%,transparent 25%) 0 6px/12px 12px,
+      linear-gradient(45deg,transparent 75%,#1b2232 75%) 6px -6px/12px 12px,
+      linear-gradient(-45deg,transparent 75%,#1b2232 75%) -6px 0/12px 12px,
+      #0d121c;
+    border:1px solid var(--line);
+  }
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .spinner{
+    position:absolute;inset:0;display:none;place-items:center;
+    background:rgba(8,10,16,.55);backdrop-filter:blur(2px);
+  }
+  .spinner::after{
+    content:"";width:20px;height:20px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.2);border-top-color:#c4b5fd;
+    animation:spin .7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .item.busy .spinner{display:grid}
+
+  .meta{min-width:0}
+  .meta-top{display:flex;align-items:center;gap:8px;min-width:0}
+  .name{margin:0;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tag{
+    flex:none;font-size:10px;font-weight:700;letter-spacing:.04em;padding:2px 7px;border-radius:6px;
+    background:rgba(255,255,255,.07);color:var(--muted);border:1px solid var(--line);
+  }
+  .tag.save{background:rgba(52,211,153,.12);color:#6ee7b7;border-color:rgba(52,211,153,.25)}
+  .tag.save.neg{background:rgba(251,113,133,.12);color:#fda4af;border-color:rgba(251,113,133,.25)}
+  .dims{margin:3px 0 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .sizes{margin:2px 0 0;font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .sizes .arrow{opacity:.55}
+  .sizes .s-after{color:var(--text);font-weight:600}
+  .bar{margin-top:7px;height:3px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--a1),var(--a2));transition:width .35s ease}
+  .err{margin:3px 0 0;font-size:11.5px;color:#fda4af}
+
+  .acts{display:flex;gap:6px;align-items:center}
+  .icon-btn{
+    width:36px;height:36px;border-radius:10px;display:grid;place-items:center;cursor:pointer;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);transition:.15s;
+  }
+  .icon-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .icon-btn:hover{color:var(--text);background:rgba(255,255,255,.09);border-color:var(--line-2)}
+  .icon-btn.dl:hover{color:#6ee7b7;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.10)}
+  .icon-btn.rm:hover{color:#fda4af;border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.10)}
+  .icon-btn:disabled{opacity:.35;cursor:not-allowed}
+  .icon-btn:focus-visible{outline:2px solid var(--a2);outline-offset:2px}
+
+  /* ---------- misc ---------- */
+  .ad-slot{display:none}
+  body.ads-on .ad-slot{
+    display:grid;place-items:center;min-height:90px;margin:18px 0 0;
+    border:1px dashed var(--line-2);border-radius:14px;color:var(--dim);font-size:12px;
+    background:rgba(255,255,255,.015);
+  }
+  footer{
+    margin-top:46px;padding-top:22px;border-top:1px solid var(--line);
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;
+    font-size:12px;color:var(--dim);
+  }
+  #toast{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,14px);
+    background:#1b2130;border:1px solid var(--line-2);color:var(--text);
+    padding:10px 16px;border-radius:12px;font-size:13px;box-shadow:0 16px 40px -16px #000;
+    opacity:0;pointer-events:none;transition:.22s;z-index:50;max-width:88vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+
+  @media (max-width:520px){
+    .wrap{padding:0 14px 50px}
+    .hero{padding:30px 0 22px}
+    .summary{gap:10px}
+    .summary .btns{width:100%;margin-left:0}
+    .summary .btns .btn{flex:1}
+    .item{grid-template-columns:58px minmax(0,1fr) auto;gap:10px;padding:9px}
+    .thumb{width:58px;height:58px;border-radius:8px}
+    .stat .v{font-size:14px}
+    .privacy{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M10 4H5a1 1 0 0 0-1 1v5M14 4h5a1 1 0 0 1 1 1v5M10 20H5a1 1 0 0 1-1-1v-5M14 20h5a1 1 0 0 0 1-1v-5"/><path d="m9.5 9.5 5 5m0-5-5 5"/></svg>
+      </span>
+      <span>Shrink <small>image resizer</small></span>
+    </div>
+    <span class="privacy"><i aria-hidden="true"></i> Files stay on this device</span>
+  </div>
+
+  <header class="hero">
+    <h1>Resize &amp; compress images<br><span class="grad">right in your browser</span></h1>
+    <p>Drop a few photos, choose a size and quality, download. No uploads, no sign-up, no waiting for a server.</p>
+    <ul class="pills">
+      <li><b>100%</b> on-device</li>
+      <li><b>Batch</b> friendly</li>
+      <li><b>JPG · PNG · WebP</b></li>
+      <li><b>Free</b> &amp; open in your tab</li>
+    </ul>
+  </header>
+
+  <div id="drop" class="drop" role="button" tabindex="0" aria-label="Choose images or drop them here">
+    <div class="icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+    </div>
+    <div>
+      <p class="drop-title">Drop images here or <u>browse</u></p>
+      <p class="drop-hint">JPG · PNG · WebP · GIF · BMP — or paste with Ctrl / ⌘ + V</p>
+    </div>
+    <input id="file" type="file" accept="image/*" multiple hidden>
+  </div>
+
+  <div class="ad-slot" data-ad="leaderboard">Ad space · 970×90</div>
+
+  <div id="workspace" class="workspace" hidden>
+
+    <aside id="panel" class="card panel">
+      <div class="panel-head">
+        <h2>Settings</h2>
+        <button id="reset" class="tiny" type="button">Reset</button>
+      </div>
+
+      <div class="field">
+        <span class="label" id="modeLabel">Resize</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="modeLabel">
+          <button type="button" data-mode="fit" role="radio" aria-checked="true" class="active">Fit within</button>
+          <button type="button" data-mode="exact" role="radio" aria-checked="false">Exact</button>
+          <button type="button" data-mode="percent" role="radio" aria-checked="false">Percent</button>
+        </div>
+      </div>
+
+      <div class="field" id="dimsWrap" data-modes="fit exact">
+        <div class="dimrow">
+          <label for="w">Width
+            <input id="w" type="number" inputmode="numeric" min="1" max="20000" step="1" value="1920">
+          </label>
+          <button id="lock" class="lock" type="button" aria-pressed="true" title="Lock aspect ratio">
+            <svg class="when-shut" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.2"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9"/></svg>
+            <svg class="when-open" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.2"/><path d="M8 10.5V7.6a4 4 0 0 1 7.4-2.1"/></svg>
+          </button>
+          <label for="h">Height
+            <input id="h" type="number" inputmode="numeric" min="1" max="20000" step="1" value="1920">
+          </label>
+        </div>
+        <p class="hint" id="sizeHint">Images are scaled down to fit inside this box. Aspect ratio is kept.</p>
+      </div>
+
+      <div class="field" id="upscaleWrap" data-modes="fit">
+        <label class="check"><input id="upscale" type="checkbox"> Allow upscaling</label>
+      </div>
+
+      <div class="field" id="pctWrap" data-modes="percent">
+        <div class="row"><span class="label" style="margin:0">Scale</span><span class="value" id="pctLabel">60%</span></div>
+        <input id="pct" type="range" min="5" max="100" step="1" value="60" aria-label="Scale percentage">
+      </div>
+
+      <div class="field">
+        <label class="label" for="fmt" style="margin-bottom:6px">Output format</label>
+        <select id="fmt">
+          <option value="auto">Keep original</option>
+          <option value="image/jpeg">JPEG — smallest photos</option>
+          <option value="image/webp">WebP — best quality / size</option>
+          <option value="image/png">PNG — lossless, transparency</option>
+        </select>
+      </div>
+
+      <div class="field" id="qualityWrap">
+        <div class="row"><span class="label" style="margin:0">Quality</span><span class="value" id="qLabel">82</span></div>
+        <input id="q" type="range" min="30" max="100" step="1" value="82" aria-label="Image quality">
+        <p class="hint">Lower means a smaller file and softer detail. 75–85 is a good default.</p>
+      </div>
+
+      <div class="field" id="bgWrap">
+        <span class="label">Background</span>
+        <div class="bgrow">
+          <input id="bg" type="color" value="#ffffff" aria-label="Background color for transparent areas">
+          <span class="hint">Transparency is flattened onto this color when exporting JPEG.</span>
+        </div>
+      </div>
+
+      <p class="note">EXIF data — GPS location, camera model and shooting info — is stripped from every output, because the image is redrawn on a canvas.</p>
+    </aside>
+
+    <section class="results" aria-label="Processed images">
+      <div class="summary card">
+        <div class="stats">
+          <div class="stat"><span class="k">Original</span><span class="v" id="sumBefore">—</span></div>
+          <div class="stat"><span class="k">Resized</span><span class="v" id="sumAfter">—</span></div>
+          <div class="stat saved"><span class="k">Saved</span><span class="v" id="sumSaved">—</span></div>
+          <div class="stat"><span class="k">Images</span><span class="v" id="sumCount">0</span></div>
+        </div>
+        <div class="btns">
+          <button id="clear" class="btn" type="button">Clear</button>
+          <button id="zip" class="btn primary" type="button">Download all</button>
+        </div>
+      </div>
+
+      <ul id="list" class="list"></ul>
+
+      <div class="ad-slot" data-ad="inline">Ad space · in-feed</div>
+    </section>
+  </div>
+
+  <footer>
+    <span>Shrink — built with the Canvas API. Nothing is uploaded.</span>
+    <span>Works offline once loaded.</span>
+  </footer>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* Set to true to reveal the dashed ad placeholders (top banner). */
+  const SHOW_AD_SLOTS = false;
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+
+  const DEFAULTS = {
+    mode: 'fit',
+    w: 1920,
+    h: 1920,
+    upscale: false,
+    lock: true,
+    pct: 60,
+    format: 'auto',
+    quality: 82,
+    bg: '#ffffff'
+  };
+
+  const settings = (() => {
+    try {
+      const raw = localStorage.getItem('shrink.settings.v1');
+      if (raw) return Object.assign({}, DEFAULTS, JSON.parse(raw));
+    } catch (_) {}
+    return Object.assign({}, DEFAULTS);
+  })();
+
+  const state = { items: [], gen: 0, timer: 0 };
+  const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  const LABEL = { 'image/jpeg': 'JPG', 'image/png': 'PNG', 'image/webp': 'WEBP' };
+  const el = {};
+
+  /* ---------------- small utilities ---------------- */
+
+  function formatBytes(n) {
+    if (!n || n < 0) return '0 B';
+    const units = ['B', 'KB', 'MB', 'GB'];
+    let i = 0;
+    while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+    return (i === 0 ? Math.round(n) : n.toFixed(n >= 100 ? 0 : 1)) + ' ' + units[i];
+  }
+
+  let toastTimer = 0;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function setVal(input, v) {
+    if (!input || document.activeElement === input) return;
+    if (String(input.value) !== String(v)) input.value = v;
+  }
+
+  function saveSettings() {
+    try { localStorage.setItem('shrink.settings.v1', JSON.stringify(settings)); } catch (_) {}
+  }
+
+  function download(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  /* ---------------- image loading ---------------- */
+
+  async function loadImage(file) {
+    if (typeof createImageBitmap === 'function') {
+      try {
+        const bmp = await createImageBitmap(file);
+        return {
+          drawable: bmp,
+          width: bmp.width,
+          height: bmp.height,
+          dispose() { try { bmp.close(); } catch (_) {} }
+        };
+      } catch (_) { /* fall back to <img> */ }
+    }
+    const url = URL.createObjectURL(file);
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error('This file could not be decoded. It may be HEIC or corrupted.'));
+      };
+      i.src = url;
+    });
+    return {
+      drawable: img,
+      width: img.naturalWidth,
+      height: img.naturalHeight,
+      dispose() { URL.revokeObjectURL(url); }
+    };
+  }
+
+  /* ---------------- sizing & encoding ---------------- */
+
+  function computeTarget(item) {
+    const ow = item.width || 1;
+    const oh = item.height || 1;
+    let w = ow;
+    let h = oh;
+
+    if (settings.mode === 'percent') {
+      const k = clamp(Number(settings.pct) || 100, 5, 100) / 100;
+      w = ow * k; h = oh * k;
+    } else if (settings.mode === 'exact') {
+      w = Math.max(1, Math.round(Number(settings.w) || ow));
+      h = settings.lock ? Math.round(w * oh / ow) : Math.max(1, Math.round(Number(settings.h) || oh));
+    } else {
+      const maxW = Math.max(1, Number(settings.w) || ow);
+      const maxH = Math.max(1, Number(settings.h) || oh);
+      let k = Math.min(maxW / ow, maxH / oh);
+      if (!settings.upscale) k = Math.min(1, k);
+      w = ow * k; h = oh * k;
+    }
+    return { w: Math.max(1, Math.round(w)), h: Math.max(1, Math.round(h)) };
+  }
+
+  function outputMime(item) {
+    if (settings.format !== 'auto') return settings.format;
+    const t = (item.file.type || '').toLowerCase();
+    if (t === 'image/png' || t === 'image/webp' || t === 'image/jpeg') return t;
+    return 'image/jpeg';
+  }
+
+  function toBlob(canvas, mime, quality) {
+    return new Promise((resolve, reject) => {
+      try {
+        canvas.toBlob((b) => resolve(b), mime, quality);
+      } catch (err) { reject(err); }
+    });
+  }
+
+  async function render(item, tw, th, mime, quality) {
+    if (tw > 14000 || th > 14000 || tw * th > 90e6) {
+      throw new Error('That output size is too large for this browser.');
+    }
+    const src = item.img.drawable;
+    const flatten = mime === 'image/jpeg';
+    const make = (w, h) => {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      return c;
+    };
+
+    let canvas = null;
+    const shrinking = tw < item.width * 0.7 || th < item.height * 0.7;
+
+    if (shrinking && typeof createImageBitmap === 'function') {
+      try {
+        const bmp = await createImageBitmap(src, {
+          resizeWidth: tw,
+          resizeHeight: th,
+          resizeQuality: 'high'
+        });
+        canvas = make(tw, th);
+        const ctx = canvas.getContext('2d');
+        if (flatten) { ctx.fillStyle = settings.bg; ctx.fillRect(0, 0, tw, th); }
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(bmp, 0, 0);
+        try { bmp.close(); } catch (_) {}
+      } catch (_) {
+        canvas = null;
+      }
+    }
+
+    if (!canvas) {
+      // Stepwise halving gives much cleaner downscales than one big jump.
+      let cur = make(item.width, item.height);
+      cur.getContext('2d').drawImage(src, 0, 0);
+      let cw = item.width;
+      let ch = item.height;
+      while (cw / 2 >= tw && ch / 2 >= th && cw > tw && ch > th) {
+        const nw = Math.max(tw, Math.round(cw / 2));
+        const nh = Math.max(th, Math.round(ch / 2));
+        const next = make(nw, nh);
+        const nctx = next.getContext('2d');
+        nctx.imageSmoothingQuality = 'high';
+        nctx.drawImage(cur, 0, 0, nw, nh);
+        cur = next; cw = nw; ch = nh;
+      }
+      canvas = make(tw, th);
+      const ctx = canvas.getContext('2d');
+      if (flatten) { ctx.fillStyle = settings.bg; ctx.fillRect(0, 0, tw, th); }
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(cur, 0, 0, tw, th);
+    }
+
+    const blob = await toBlob(canvas, mime, quality);
+    if (!blob) throw new Error('This browser could not encode that format.');
+    if (mime === 'image/webp' && blob.type !== 'image/webp') {
+      throw new Error('WebP export is not supported in this browser.');
+    }
+    return blob;
+  }
+
+  /* ---------------- items ---------------- */
+
+  function buildCard(item) {
+    const li = document.createElement('li');
+    li.className = 'item busy';
+    li.dataset.id = item.id;
+    li.innerHTML =
+      '<div class="thumb"><img alt="" decoding="async"><div class="spinner"></div></div>' +
+      '<div class="meta">' +
+        '<div class="meta-top"><p class="name"></p><span class="tag fmt" hidden></span></div>' +
+        '<p class="dims"></p>' +
+        '<p class="sizes"><span class="s-before"></span><span class="arrow">→</span>' +
+        '<span class="s-after"></span><span class="tag save" hidden></span></p>' +
+        '<div class="bar" hidden><i style="width:100%"></i></div>' +
+        '<p class="err" hidden></p>' +
+      '</div>' +
+      '<div class="acts">' +
+        '<button class="icon-btn dl" type="button" title="Download" aria-label="Download" disabled>' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M5 20h14"/></svg>' +
+        '</button>' +
+        '<button class="icon-btn rm" type="button" title="Remove" aria-label="Remove">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>' +
+        '</button>' +
+      '</div>';
+
+    const refs = {
+      li,
+      thumb: $('.thumb img', li),
+      name: $('.name', li),
+      fmt: $('.fmt', li),
+      dims: $('.dims', li),
+      sizes: $('.sizes', li),
+      before: $('.s-before', li),
+      after: $('.s-after', li),
+      save: $('.save', li),
+      bar: $('.bar', li),
+      barFill: $('.bar i', li),
+      err: $('.err', li),
+      dl: $('.dl', li)
+    };
+    item.refs = refs;
+
+    refs.dl.addEventListener('click', () => {
+      if (item.out) download(item.out.blob, outName(item));
+    });
+    $('.rm', li).addEventListener('click', () => removeItem(item));
+
+    el.list.appendChild(li);
+    updateCard(item);
+  }
+
+  function outName(item) {
+    const base = String(item.name || 'image')
+      .replace(/\.[^.]+$/, '')
+      .replace(/[^\w\-. ]+/g, '')
+      .trim()
+      .slice(0, 60) || 'image';
+    return base + '-' + item.out.w + 'x' + item.out.h + '.' + (EXT[item.out.mime] || 'jpg');
+  }
+
+  function updateCard(item) {
+    const r = item.refs;
+    if (!r) return;
+    r.li.classList.toggle('busy', !!item.busy);
+    r.li.classList.toggle('error', !!item.error);
+    r.name.textContent = item.name;
+    r.name.title = item.name;
+
+    if (item.preview && !item.out && r.thumb.getAttribute('src') !== item.preview) {
+      r.thumb.src = item.preview;
+    }
+
+    if (item.error) {
+      r.err.hidden = false;
+      r.err.textContent = item.error;
+      r.dims.textContent = '';
+      r.sizes.hidden = true;
+      r.fmt.hidden = true;
+      r.save.hidden = true;
+      r.bar.hidden = true;
+      r.dl.disabled = true;
+      return;
+    }
+
+    r.err.hidden = true;
+    r.sizes.hidden = false;
+
+    if (item.out) {
+      if (r.thumb.getAttribute('src') !== item.out.url) r.thumb.src = item.out.url;
+      r.dims.textContent = item.width + ' × ' + item.height + ' → ' + item.out.w + ' × ' + item.out.h;
+      r.fmt.hidden = false;
+      r.fmt.textContent = LABEL[item.out.mime] || 'IMG';
+      r.before.textContent = formatBytes(item.size);
+      r.after.textContent = formatBytes(item.out.blob.size);
+
+      const pct = item.size ? Math.round((1 - item.out.blob.size / item.size) * 100) : 0;
+      r.save.hidden = false;
+      r.save.textContent = (pct >= 0 ? '−' : '+') + Math.abs(pct) + '%';
+      r.save.classList.toggle('neg', pct < 0);
+
+      r.bar.hidden = false;
+      r.barFill.style.width = clamp((item.out.blob.size / Math.max(1, item.size)) * 100, 2, 100) + '%';
+      r.dl.disabled = false;
+    } else {
+      r.dims.textContent = item.width ? item.width + ' × ' + item.height : '';
+      r.fmt.hidden = true;
+      r.save.hidden = true;
+      r.before.textContent = item.size ? formatBytes(item.size) : '—';
+      r.after.textContent = '…';
+      r.bar.hidden = true;
+      r.dl.disabled = true;
+    }
+  }
+
+  function removeItem(item) {
+    const i = state.items.indexOf(item);
+    if (i < 0) return;
+    state.items.splice(i, 1);
+    disposeItem(item);
+    item.refs.li.remove();
+    updateWorkspace();
+    updateSummary();
+  }
+
+  function disposeItem(item) {
+    if (item.out) URL.revokeObjectURL(item.out.url);
+    if (item.preview) URL.revokeObjectURL(item.preview);
+    if (item.img) item.img.dispose();
+    item.out = null;
+    item.img = null;
+    item.preview = null;
+  }
+
+  /* ---------------- processing ---------------- */
+
+  async function addFiles(fileList) {
+    const files = Array.from(fileList || []).filter((f) =>
+      /^image\//i.test(f.type || '') || /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(f.name || '')
+    );
+    if (!files.length) { toast('Those files aren’t images.'); return; }
+
+    for (const f of files) {
+      const item = {
+        id: 'i' + Math.random().toString(36).slice(2, 9),
+        file: f,
+        name: f.name || 'pasted-image.png',
+        size: f.size || 0,
+        img: null,
+        preview: URL.createObjectURL(f),
+        out: null,
+        error: null,
+        busy: true,
+        width: 0,
+        height: 0,
+        refs: null
+      };
+      state.items.push(item);
+      buildCard(item);
+    }
+    updateWorkspace();
+    await processAll();
+  }
+
+  async function processAll() {
+    const gen = ++state.gen;
+    for (const item of state.items) {
+      if (gen !== state.gen) return;
+      if (!item.error || item.img) { item.busy = true; updateCard(item); }
+    }
+    updateSummary();
+
+    for (const item of state.items) {
+      if (gen !== state.gen) return;
+      await processItem(item, gen);
+      if (gen !== state.gen) return;
+    }
+    updateSummary();
+  }
+
+  async function processItem(item, gen) {
+    let next = null;
+    let error = null;
+
+    try {
+      if (!item.img) {
+        item.img = await loadImage(item.file);
+        item.width = item.img.width;
+        item.height = item.img.height;
+        if (!item.width || !item.height) throw new Error('This image has no readable pixels.');
+        if (!item.size && item.file.size) item.size = item.file.size;
+      }
+      const target = computeTarget(item);
+      const mime = outputMime(item);
+      const q = settings.format === 'image/png' ? undefined : clamp(settings.quality, 5, 100) / 100;
+      const blob = await render(item, target.w, target.h, mime, q);
+      next = {
+        blob,
+        url: URL.createObjectURL(blob),
+        w: target.w,
+        h: target.h,
+        mime
+      };
+    } catch (err) {
+      error = (err && err.message) || 'Could not process this image.';
+    }
+
+    if (gen !== state.gen) {
+      if (next) URL.revokeObjectURL(next.url);
+      return;
+    }
+
+    const oldUrl = item.out ? item.out.url : null;
+    if (state.items.indexOf(item) === -1) {
+      if (next) URL.revokeObjectURL(next.url);
+      return;
+    }
+    item.out = next;
+    item.error = error;
+    item.busy = false;
+    updateCard(item);
+    if (oldUrl) URL.revokeObjectURL(oldUrl);
+    updateSummary();
+  }
+
+  /* ---------------- summary ---------------- */
+
+  function updateSummary() {
+    const done = state.items.filter((i) => i.out);
+    const total = state.items.reduce((n, i) => n + (i.size || 0), 0);
+    const after = done.reduce((n, i) => n + i.out.blob.size, 0);
+    const saved = total > 0 ? Math.round((1 - after / total) * 100) : 0;
+
+    el.sumBefore.textContent = total ? formatBytes(total) : '—';
+    el.sumAfter.textContent = done.length ? formatBytes(after) : '—';
+    el.sumSaved.textContent = done.length && total ? (saved >= 0 ? '−' + saved + '%' : '+' + Math.abs(saved) + '%') : '—';
+    el.sumSaved.style.color = saved < 0 ? 'var(--bad)' : '';
+    el.sumCount.textContent = String(state.items.length);
+    el.zip.disabled = done.length === 0;
+    el.clear.disabled = state.items.length === 0;
+  }
+
+  function updateWorkspace() {
+    const has = state.items.length > 0;
+    document.body.classList.toggle('has-items', has);
+    el.workspace.hidden = !has;
+    if (has) el.sumCount.textContent = String(state.items.length);
+  }
+
+  /* ---------------- zip ---------------- */
+
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  function makeZip(files) {
+    const enc = new TextEncoder();
+    const parts = [];
+    const central = [];
+    let offset = 0;
+    const d = new Date();
+    const time = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xffff;
+    const date = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xffff;
+
+    for (const f of files) {
+      const name = enc.encode(f.name);
+      const data = f.data;
+      const crc = crc32(data);
+
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true);
+      lh.setUint16(4, 20, true);
+      lh.setUint16(6, 0x0800, true);
+      lh.setUint16(8, 0, true);
+      lh.setUint16(10, time, true);
+      lh.setUint16(12, date, true);
+      lh.setUint32(14, crc, true);
+      lh.setUint32(18, data.length, true);
+      lh.setUint32(22, data.length, true);
+      lh.setUint16(26, name.length, true);
+      lh.setUint16(28, 0, true);
+      parts.push(new Uint8Array(lh.buffer), name, data);
+
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true);
+      ch.setUint16(4, 20, true);
+      ch.setUint16(6, 20, true);
+      ch.setUint16(8, 0x0800, true);
+      ch.setUint16(10, 0, true);
+      ch.setUint16(12, time, true);
+      ch.setUint16(14, date, true);
+      ch.setUint32(16, crc, true);
+      ch.setUint32(20, data.length, true);
+      ch.setUint32(24, data.length, true);
+      ch.setUint16(28, name.length, true);
+      ch.setUint32(42, offset, true);
+      central.push(new Uint8Array(ch.buffer), name);
+
+      offset += 30 + name.length + data.length;
+    }
+
+    const cdSize = central.reduce((n, a) => n + a.length, 0);
+    const eocd = new DataView(new ArrayBuffer(22));
+    eocd.setUint32(0, 0x06054b50, true);
+    eocd.setUint16(8, files.length, true);
+    eocd.setUint16(10, files.length, true);
+    eocd.setUint32(12, cdSize, true);
+    eocd.setUint32(16, offset, true);
+    eocd.setUint16(20, 0, true);
+
+    return new Blob(parts.concat(central, [new Uint8Array(eocd.buffer)]), { type: 'application/zip' });
+  }
+
+  async function downloadAll() {
+    const done = state.items.filter((i) => i.out);
+    if (!done.length) return;
+    if (done.length === 1) { download(done[0].out.blob, outName(done[0])); return; }
+
+    el.zip.disabled = true;
+    el.zip.textContent = 'Zipping…';
+    try {
+      const files = [];
+      const seen = new Map();
+      for (const item of done) {
+        const data = new Uint8Array(await item.out.blob.arrayBuffer());
+        let name = outName(item);
+        const n = seen.get(name) || 0;
+        seen.set(name, n + 1);
+        if (n) name = name.replace(/(\.[^.]+)$/, '-' + (n + 1) + '$1');
+        files.push({ name, data });
+      }
+      download(makeZip(files), 'shrink-images.zip');
+    } catch (err) {
+      toast('Could not build the ZIP file.');
+    } finally {
+      el.zip.disabled = false;
+      el.zip.textContent = 'Download all';
+      updateSummary();
+    }
+  }
+
+  /* ---------------- controls ---------------- */
+
+  function syncControls() {
+    const m = settings.mode;
+
+    $$('[data-modes]').forEach((node) => {
+      node.hidden = node.dataset.modes.split(' ').indexOf(m) === -1;
+    });
+
+    $$('.segmented [data-mode]').forEach((b) => {
+      const on = b.dataset.mode === m;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-checked', String(on));
+    });
+
+    const locked = m === 'exact' ? !!settings.lock : true;
+    el.lock.setAttribute('aria-pressed', String(locked));
+    el.lock.disabled = m !== 'exact';
+    el.lock.title = m === 'exact'
+      ? (settings.lock ? 'Aspect ratio locked — height follows width' : 'Aspect ratio unlocked — stretch to width × height')
+      : 'Aspect ratio is always kept in this mode';
+
+    setVal(el.w, settings.w);
+    if (m === 'exact' && settings.lock) {
+      if (el.h.value !== '') el.h.value = '';
+      el.h.placeholder = 'auto';
+      el.h.disabled = true;
+    } else {
+      el.h.disabled = false;
+      el.h.placeholder = '';
+      setVal(el.h, settings.h);
+    }
+
+    setVal(el.pct, settings.pct);
+    el.pctLabel.textContent = settings.pct + '%';
+    setVal(el.q, settings.quality);
+    el.qLabel.textContent = String(settings.quality);
+    setVal(el.bg, settings.bg);
+    el.fmt.value = settings.format;
+    el.upscale.checked = !!settings.upscale;
+
+    el.qualityWrap.hidden = settings.format === 'image/png';
+    el.bgWrap.hidden = !(settings.format === 'auto' || settings.format === 'image/jpeg');
+
+    const hint = $('#sizeHint');
+    if (hint) {
+      hint.textContent = m === 'exact'
+        ? (settings.lock ? 'Width drives the result — height is calculated from each image.' : 'Every image is stretched to exactly these dimensions.')
+        : 'Images are scaled down to fit inside this box. Aspect ratio is kept.';
+    }
+  }
+
+  function commit() {
+    saveSettings();
+    syncControls();
+    clearTimeout(state.timer);
+    state.timer = setTimeout(processAll, 160);
+  }
+
+  function wire() {
+    $$('.segmented [data-mode]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (settings.mode === b.dataset.mode) return;
+        settings.mode = b.dataset.mode;
+        commit();
+      });
+    });
+
+    el.w.addEventListener('input', () => {
+      const v = parseInt(el.w.value, 10);
+      if (!isFinite(v) || v < 1) return;
+      settings.w = clamp(v, 1, 20000);
+      saveSettings();
+      if (settings.mode === 'exact' && settings.lock) {
+        // height follows width
+      }
+      clearTimeout(state.timer);
+      state.timer = setTimeout(processAll, 160);
+    });
+    el.w.addEventListener('blur', () => { el.w.value = settings.w; });
+
+    el.h.addEventListener('input', () => {
+      const v = parseInt(el.h.value, 10);
+      if (!isFinite(v) || v < 1) return;
+      settings.h = clamp(v, 1, 20000);
+      saveSettings();
+      clearTimeout(state.timer);
+      state.timer = setTimeout(processAll, 160);
+    });
+    el.h.addEventListener('blur', () => { if (!el.h.disabled) el.h.value = settings.h; });
+
+    el.lock.addEventListener('click', () => {
+      if (settings.mode !== 'exact') return;
+      settings.lock = !settings.lock;
+      commit();
+    });
+
+    el.upscale.addEventListener('change', () => {
+      settings.upscale = el.upscale.checked;
+      commit();
+    });
+
+    el.pct.addEventListener('input', () => {
+      settings.pct = clamp(parseInt(el.pct.value, 10) || 100, 5, 100);
+      el.pctLabel.textContent = settings.pct + '%';
+      saveSettings();
+      clearTimeout(state.timer);
+      state.timer = setTimeout(processAll, 160);
+    });
+
+    el.fmt.addEventListener('change', () => {
+      settings.format = el.fmt.value;
+      commit();
+    });
+
+    el.q.addEventListener('input', () => {
+      settings.quality = clamp(parseInt(el.q.value, 10) || 82, 5, 100);
+      el.qLabel.textContent = String(settings.quality);
+      saveSettings();
+      clearTimeout(state.timer);
+      state.timer = setTimeout(processAll, 200);
+    });
+
+    el.bg.addEventListener('input', () => {
+      settings.bg = el.bg.value;
+      saveSettings();
+      clearTimeout(state.timer);
+      state.timer = setTimeout(processAll, 200);
+    });
+
+    el.reset.addEventListener('click', () => {
+      Object.assign(settings, DEFAULTS);
+      commit();
+      toast('Settings reset.');
+    });
+
+    el.clear.addEventListener('click', () => {
+      state.gen++;
+      state.items.forEach(disposeItem);
+      state.items = [];
+      el.list.innerHTML = '';
+      updateWorkspace();
+      updateSummary();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    el.zip.addEventListener('click', downloadAll);
+
+    el.drop.addEventListener('click', (e) => {
+      if (e.target === el.file) return;   // avoid re-triggering the picker from its own click
+      el.file.click();
+    });
+    el.drop.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.file.click(); }
+    });
+    el.file.addEventListener('change', () => {
+      addFiles(el.file.files);
+      el.file.value = '';
+    });
+
+    let depth = 0;
+    const hasFiles = (e) => !!e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') !== -1;
+
+    ['dragenter', 'dragover'].forEach((name) => {
+      window.addEventListener(name, (e) => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        if (name === 'dragenter') depth++;
+        el.drop.classList.add('over');
+      });
+    });
+    window.addEventListener('dragleave', () => {
+      depth = Math.max(0, depth - 1);
+      if (!depth) el.drop.classList.remove('over');
+    });
+    window.addEventListener('drop', (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      depth = 0;
+      el.drop.classList.remove('over');
+      addFiles(e.dataTransfer.files);
+    });
+
+    window.addEventListener('paste', (e) => {
+      const files = Array.from((e.clipboardData && e.clipboardData.files) || [])
+        .filter((f) => /^image\//i.test(f.type || ''));
+      if (files.length) {
+        e.preventDefault();
+        addFiles(files);
+      }
+    });
+  }
+
+  /* ---------------- init ---------------- */
+
+  function init() {
+    el.drop = $('#drop');
+    el.file = $('#file');
+    el.workspace = $('#workspace');
+    el.list = $('#list');
+    el.w = $('#w');
+    el.h = $('#h');
+    el.lock = $('#lock');
+    el.upscale = $('#upscale');
+    el.pct = $('#pct');
+    el.pctLabel = $('#pctLabel');
+    el.fmt = $('#fmt');
+    el.q = $('#q');
+    el.qLabel = $('#qLabel');
+    el.bg = $('#bg');
+    el.reset = $('#reset');
+    el.zip = $('#zip');
+    el.clear = $('#clear');
+    el.sumBefore = $('#sumBefore');
+    el.sumAfter = $('#sumAfter');
+    el.sumSaved = $('#sumSaved');
+    el.sumCount = $('#sumCount');
+    el.qualityWrap = $('#qualityWrap');
+    el.bgWrap = $('#bgWrap');
+
+    if (SHOW_AD_SLOTS) document.body.classList.add('ads-on');
+
+    syncControls();
+    wire();
+    updateSummary();
+    updateWorkspace();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
