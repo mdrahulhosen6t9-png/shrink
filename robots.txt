@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mdrahulhosen6t9-png.github.io/shrink/sitemap.xml

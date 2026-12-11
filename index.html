@@ -307,13 +307,30 @@
   .icon-btn:disabled{opacity:.35;cursor:not-allowed}
   .icon-btn:focus-visible{outline:2px solid var(--a2);outline-offset:2px}
 
-  /* ---------- misc ---------- */
-  .ad-slot{display:none}
-  body.ads-on .ad-slot{
-    display:grid;place-items:center;min-height:90px;margin:18px 0 0;
-    border:1px dashed var(--line-2);border-radius:14px;color:var(--dim);font-size:12px;
-    background:rgba(255,255,255,.015);
-  }
+  /* ---------- ads ---------- */
+  .ad-slot{display:none;margin:20px 0 0;padding:10px 10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.015)}
+  .ad-slot.on{display:block}
+  .ad-tag{display:block;text-align:center;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+  .ad-inner{display:grid;place-items:center;min-height:90px;padding:8px;border-radius:10px;border:1px dashed var(--line-2);color:var(--dim);font-size:12px;text-align:center;background:repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 12px,transparent 12px 24px)}
+  .ad-slot.is-live .ad-inner{min-height:0;border:0;background:none;padding:0}
+  .ad-inner ins{width:100%}
+  @media (max-width:520px){.ad-inner{min-height:100px}}
+
+  /* ---------- content ---------- */
+  .content{margin-top:46px;max-width:780px}
+  .content h2{margin:0 0 6px;font-size:21px;letter-spacing:-.02em}
+  .content .lede{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+  .content details{border-top:1px solid var(--line);padding:14px 0}
+  .content details:last-child{border-bottom:1px solid var(--line)}
+  .content summary{cursor:pointer;font-weight:600;font-size:14.5px;display:flex;justify-content:space-between;gap:12px;list-style:none}
+  .content summary::-webkit-details-marker{display:none}
+  .content summary::after{content:"+";color:var(--dim);flex:none}
+  .content details[open] summary::after{content:"−"}
+  .content details p{margin:10px 0 0;color:var(--muted);font-size:13.5px;line-height:1.65}
+  .content details p:last-child{margin-bottom:2px}
+  footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.14)}
+  footer a:hover{color:var(--text);border-color:rgba(255,255,255,.3)}
+  .footlinks{display:flex;gap:16px;flex-wrap:wrap}
   footer{
     margin-top:46px;padding-top:22px;border-top:1px solid var(--line);
     display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;
@@ -376,7 +393,10 @@
     <input id="file" type="file" accept="image/*" multiple hidden>
   </div>
 
-  <div class="ad-slot" data-ad="leaderboard">Ad space · 970×90</div>
+  <aside class="ad-slot" data-ad="top" aria-label="Advertisement">
+    <span class="ad-tag">Advertisement</span>
+    <div class="ad-inner"></div>
+  </aside>
 
   <div id="workspace" class="workspace" hidden>
 
@@ -463,13 +483,60 @@
 
       <ul id="list" class="list"></ul>
 
-      <div class="ad-slot" data-ad="inline">Ad space · in-feed</div>
+      <div class="ad-slot" data-ad="inline" aria-label="Advertisement">
+        <span class="ad-tag">Advertisement</span>
+        <div class="ad-inner"></div>
+      </div>
     </section>
   </div>
 
+  <section class="content" id="how" aria-labelledby="howTitle">
+    <h2 id="howTitle">How Shrink works</h2>
+    <p class="lede">Everything happens inside this browser tab. There is no upload, no account, and no server-side copy of your photos.</p>
+
+    <details>
+      <summary>Are my photos uploaded anywhere?</summary>
+      <p>No. Your file is read locally, drawn onto a canvas at the size you choose, and re-encoded by your browser. The original is never modified and nothing is sent anywhere. Close the tab and the images are gone — the tool has no storage of its own.</p>
+    </details>
+
+    <details>
+      <summary>What quality setting should I use?</summary>
+      <p>For photos, 75–85 gives the best size-to-quality ratio; below about 60 you will start to see blocking around edges. PNG ignores the quality slider because it is lossless. At the same quality, WebP usually produces files 25–35% smaller than JPEG.</p>
+    </details>
+
+    <details>
+      <summary>Why did my PNG get bigger?</summary>
+      <p>PNG is a lossless format, so re-encoding a photo almost always makes it larger. If file size matters, export as WebP or JPEG. PNG is the right choice for screenshots, logos and anything that needs transparency.</p>
+    </details>
+
+    <details>
+      <summary>Is EXIF data removed?</summary>
+      <p>Yes. Camera metadata — GPS location, device model, timestamps — is stripped, because the image is redrawn on a canvas rather than copied byte-for-byte. EXIF rotation is applied before drawing, so photos taken in portrait still come out upright.</p>
+    </details>
+
+    <details>
+      <summary>Which formats are supported?</summary>
+      <p>Input: JPG, PNG, WebP, GIF (first frame), BMP and AVIF where the browser supports them. HEIC/HEIF files from iPhones usually cannot be decoded by browsers — export them as JPG first. Output: JPG, PNG or WebP.</p>
+    </details>
+
+    <details>
+      <summary>Is there a file size limit?</summary>
+      <p>No fixed limit, but very large images (40 megapixels and up) can be slow or run out of memory on phones. For big batches, process a few at a time. Files never leave your device, so speed depends only on your phone.</p>
+    </details>
+
+    <details>
+      <summary>Does it work offline?</summary>
+      <p>Yes, once the page has loaded it keeps working without a connection — it is a single static HTML file with no backend.</p>
+    </details>
+  </section>
+
   <footer>
-    <span>Shrink — built with the Canvas API. Nothing is uploaded.</span>
-    <span>Works offline once loaded.</span>
+    <span>Shrink — built with the Canvas API. Your images never leave this device.</span>
+    <span class="footlinks">
+      <a href="privacy.html">Privacy</a>
+      <a href="#how">How it works</a>
+      <a href="https://github.com/mdrahulhosen6t9-png/shrink" target="_blank" rel="noopener">Source</a>
+    </span>
   </footer>
 </div>
 
@@ -479,8 +546,22 @@
 (() => {
   'use strict';
 
-  /* Set to true to reveal the dashed ad placeholders (top banner). */
-  const SHOW_AD_SLOTS = false;
+  /* ------------------------------------------------------------------
+     Ads / monetisation
+     - provider: 'placeholder'  → empty, clearly labelled ad boxes
+     - provider: 'adsense'      → real Google AdSense units
+       (needs an approved AdSense account; paste your client ID and the
+        ad-unit IDs from your AdSense dashboard below)
+     ------------------------------------------------------------------ */
+  const ADS = {
+    enabled: true,
+    provider: 'placeholder',
+    adsenseClient: '',          // e.g. 'ca-pub-1234567890123456'
+    slots: {
+      top: '',                  // ad unit ID for the leaderboard slot
+      inline: ''                // ad unit ID for the in-feed slot
+    }
+  };
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -1036,6 +1117,47 @@
     }
   }
 
+  function mountAds() {
+    if (!ADS.enabled) return;
+    const slots = $$('.ad-slot');
+    if (!slots.length) return;
+
+    const useAdsense = ADS.provider === 'adsense' && /^ca-pub-\d{6,}$/.test(ADS.adsenseClient);
+
+    if (useAdsense) {
+      const s = document.createElement('script');
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' +
+        encodeURIComponent(ADS.adsenseClient);
+      document.head.appendChild(s);
+    }
+
+    slots.forEach((slot) => {
+      const key = slot.dataset.ad;
+      const inner = $('.ad-inner', slot);
+      if (!inner) return;
+
+      if (useAdsense) {
+        if (!ADS.slots[key]) { slot.classList.remove('on'); return; }
+        slot.classList.add('on', 'is-live');
+        inner.innerHTML = '';
+        const ins = document.createElement('ins');
+        ins.className = 'adsbygoogle';
+        ins.style.display = 'block';
+        ins.dataset.adClient = ADS.adsenseClient;
+        ins.dataset.adSlot = ADS.slots[key];
+        ins.dataset.adFormat = 'auto';
+        ins.dataset.fullWidthResponsive = 'true';
+        inner.appendChild(ins);
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } else {
+        slot.classList.add('on');
+        inner.textContent = key === 'inline' ? 'In-feed ad · responsive' : '970 × 90 · responsive';
+      }
+    });
+  }
+
   /* ---------------- controls ---------------- */
 
   function syncControls() {
@@ -1256,7 +1378,7 @@
     el.qualityWrap = $('#qualityWrap');
     el.bgWrap = $('#bgWrap');
 
-    if (SHOW_AD_SLOTS) document.body.classList.add('ads-on');
+    if (ADS.enabled) mountAds();
 
     syncControls();
     wire();
